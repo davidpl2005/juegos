@@ -18,44 +18,89 @@ public class CarritoController {
 
     @GetMapping
     public String verCarrito(HttpSession session, Model model) {
-        List<Videojuego> carrito = obtenerCarrito(session);
-        double total = carrito.stream().mapToDouble(Videojuego::getPrecio).sum();
-        model.addAttribute("carrito", carrito);
+        Map<Long, Integer> cantidades = obtenerCantidades(session);
+        List<Videojuego> juegosUnicos = new ArrayList<>();
+        double total = 0;
+        int totalItems = 0;
+
+        for (Map.Entry<Long, Integer> entry : cantidades.entrySet()) {
+            Videojuego juego = service.obtenerPorId(entry.getKey());
+            if (juego != null) {
+                juegosUnicos.add(juego);
+                total += juego.getPrecio() * entry.getValue();
+                totalItems += entry.getValue();
+            }
+        }
+
+        model.addAttribute("juegos", juegosUnicos);
+        model.addAttribute("cantidades", cantidades);
         model.addAttribute("total", total);
+        model.addAttribute("totalItems", totalItems);
         return "carrito";
     }
 
     @PostMapping("/agregar/{id}")
     public String agregar(@PathVariable Long id, HttpSession session) {
         Videojuego juego = service.obtenerPorId(id);
-        if (juego != null) obtenerCarrito(session).add(juego);
+        if (juego != null) {
+            Map<Long, Integer> cantidades = obtenerCantidades(session);
+            cantidades.merge(id, 1, Integer::sum);
+        }
         return "redirect:/carrito";
     }
 
-    @PostMapping("/eliminar/{index}")
-    public String eliminar(@PathVariable int index, HttpSession session) {
-        List<Videojuego> carrito = obtenerCarrito(session);
-        if (index >= 0 && index < carrito.size()) carrito.remove(index);
+    @PostMapping("/reducir/{id}")
+    public String reducir(@PathVariable Long id, HttpSession session) {
+        Map<Long, Integer> cantidades = obtenerCantidades(session);
+        if (cantidades.containsKey(id)) {
+            int nueva = cantidades.get(id) - 1;
+            if (nueva <= 0) {
+                cantidades.remove(id);
+            } else {
+                cantidades.put(id, nueva);
+            }
+        }
+        return "redirect:/carrito";
+    }
+
+    @PostMapping("/eliminar/{id}")
+    public String eliminar(@PathVariable Long id, HttpSession session) {
+        Map<Long, Integer> cantidades = obtenerCantidades(session);
+        cantidades.remove(id);
+        return "redirect:/carrito";
+    }
+
+    @PostMapping("/vaciar")
+    public String vaciar(HttpSession session) {
+        session.removeAttribute("cantidades");
         return "redirect:/carrito";
     }
 
     @PostMapping("/comprar")
     public String comprar(HttpSession session, Model model) {
-        List<Videojuego> carrito = obtenerCarrito(session);
-        double total = carrito.stream().mapToDouble(Videojuego::getPrecio).sum();
+        Map<Long, Integer> cantidades = obtenerCantidades(session);
+        double total = 0;
+        int totalItems = 0;
+        for (Map.Entry<Long, Integer> entry : cantidades.entrySet()) {
+            Videojuego juego = service.obtenerPorId(entry.getKey());
+            if (juego != null) {
+                total += juego.getPrecio() * entry.getValue();
+                totalItems += entry.getValue();
+            }
+        }
         model.addAttribute("total", total);
-        model.addAttribute("cantidad", carrito.size());
-        session.removeAttribute("carrito");
+        model.addAttribute("cantidad", totalItems);
+        session.removeAttribute("cantidades");
         return "confirmacion";
     }
 
     @SuppressWarnings("unchecked")
-    private List<Videojuego> obtenerCarrito(HttpSession session) {
-        List<Videojuego> carrito = (List<Videojuego>) session.getAttribute("carrito");
-        if (carrito == null) {
-            carrito = new ArrayList<>();
-            session.setAttribute("carrito", carrito);
+    private Map<Long, Integer> obtenerCantidades(HttpSession session) {
+        Map<Long, Integer> cantidades = (Map<Long, Integer>) session.getAttribute("cantidades");
+        if (cantidades == null) {
+            cantidades = new LinkedHashMap<>();
+            session.setAttribute("cantidades", cantidades);
         }
-        return carrito;
+        return cantidades;
     }
 }

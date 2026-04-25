@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${juego.nombre} + ' - GameStore'">Juego - GameStore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07080f; --surface: #0e1020; --card: #111425;
+      --border: rgba(255,255,255,0.07); --primary: #63b3ed;
+      --primary-dim: rgba(99,179,237,0.15); --accent: #f6ad55;
+      --accent-dim: rgba(246,173,85,0.15); --violet: #b794f4;
+      --green: #68d391; --red: #fc8181;
+      --text: #e2e8f0; --muted: #718096; --dim: #4a5568;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--bg); font-family:'Exo 2',sans-serif; color:var(--text); min-height:100vh; }
+
+    nav {
+      position:sticky; top:0; z-index:200;
+      background:rgba(7,8,15,0.85); backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--border);
+      padding:0 2.5rem; height:64px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .nav-logo { font-family:'Rajdhani',sans-serif; font-size:1.5rem; font-weight:700; color:var(--primary); text-decoration:none; }
+    .nav-logo .dot { color:var(--accent); }
+    .nav-links { display:flex; align-items:center; gap:.5rem; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-size:.88rem; font-weight:600; padding:.45rem .9rem; border-radius:6px; transition:color .2s, background .2s; }
+    .nav-links a:hover { color:var(--text); background:rgba(255,255,255,0.06); }
+    .btn-cart {
+      display:flex; align-items:center; gap:.5rem;
+      background:var(--primary-dim); border:1px solid rgba(99,179,237,0.3);
+      color:var(--primary) !important; padding:.45rem 1.1rem !important;
+      border-radius:8px !important; font-weight:700 !important;
+    }
+
+    /* Hero banner */
+    .hero-banner {
+      position:relative; height:420px; overflow:hidden;
+    }
+    .hero-banner img {
+      width:100%; height:100%; object-fit:cover;
+      filter:brightness(.45) saturate(1.2);
+    }
+    .hero-banner::after {
+      content:'';
+      position:absolute; inset:0;
+      background:linear-gradient(to top, var(--bg) 0%, rgba(7,8,15,0.3) 60%, transparent 100%);
+    }
+    .hero-banner::before {
+      content:'';
+      position:absolute; inset:0;
+      background:linear-gradient(to right, rgba(7,8,15,0.7) 0%, transparent 60%);
+      z-index:1;
+    }
+
+    /* Content */
+    .page-content {
+      max-width:1100px; margin:0 auto; padding:0 2.5rem 4rem;
+      position:relative;
+    }
+
+    .back-link {
+      display:inline-flex; align-items:center; gap:.4rem;
+      color:var(--muted); text-decoration:none; font-size:.85rem; font-weight:600;
+      margin-bottom:1.5rem; margin-top:1.5rem; transition:color .2s;
+    }
+    .back-link:hover { color:var(--primary); }
+
+    .detail-grid {
+      display:grid; grid-template-columns:1fr 340px; gap:2.5rem; align-items:start;
+    }
+    @media(max-width:780px){ .detail-grid { grid-template-columns:1fr; } }
+
+    /* Left column */
+    .badge {
+      display:inline-block;
+      font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+      padding:.3rem .8rem; border-radius:4px; margin-bottom:1rem;
+    }
+    .badge-Aventura    { background:rgba(104,211,145,.15); color:#68d391; border:1px solid rgba(104,211,145,.3); }
+    .badge-Acción      { background:rgba(252,129,129,.15); color:#fc8181; border:1px solid rgba(252,129,129,.3); }
+    .badge-RPG         { background:rgba(183,148,244,.15); color:#b794f4; border:1px solid rgba(183,148,244,.3); }
+    .badge-Metroidvania{ background:rgba(99,179,237,.15); color:#63b3ed; border:1px solid rgba(99,179,237,.3); }
+    .badge-Plataformas { background:rgba(246,173,85,.15); color:#f6ad55; border:1px solid rgba(246,173,85,.3); }
+    .badge-Roguelike   { background:rgba(246,173,85,.15); color:#f6ad55; border:1px solid rgba(246,173,85,.3); }
+    .badge-Simulación  { background:rgba(104,211,145,.15); color:#68d391; border:1px solid rgba(104,211,145,.3); }
+    .badge-Terror      { background:rgba(252,129,129,.2);  color:#fc8181; border:1px solid rgba(252,129,129,.4); }
+    .badge-Deportes    { background:rgba(99,179,237,.15); color:#63b3ed; border:1px solid rgba(99,179,237,.3); }
+    .badge-Carreras    { background:rgba(246,173,85,.15); color:#f6ad55; border:1px solid rgba(246,173,85,.3); }
+    .badge-Pelea       { background:rgba(252,129,129,.15); color:#fc8181; border:1px solid rgba(252,129,129,.3); }
+    .badge-Sandbox     { background:rgba(104,211,145,.15); color:#68d391; border:1px solid rgba(104,211,145,.3); }
+
+    .game-title {
+      font-family:'Rajdhani',sans-serif;
+      font-size:clamp(2rem,5vw,3.2rem); font-weight:700; line-height:1.1;
+      letter-spacing:.02em; color:var(--text);
+      margin-bottom:1.2rem;
+      animation:fadeUp .5s ease both;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+    .section-label {
+      font-size:.72rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase;
+      color:var(--dim); margin-bottom:.6rem; margin-top:1.8rem;
+    }
+    .section-label:first-of-type { margin-top:0; }
+
+    .desc-text {
+      color:var(--muted); font-size:1rem; line-height:1.75;
+      border-left:2px solid rgba(99,179,237,0.3);
+      padding-left:1rem;
+    }
+
+    /* Stats row */
+    .stats-row {
+      display:flex; gap:1rem; flex-wrap:wrap; margin-top:1.8rem;
+    }
+    .stat-chip {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:8px; padding:.6rem 1rem;
+      display:flex; flex-direction:column; gap:.2rem;
+      min-width:110px;
+    }
+    .stat-chip-label { font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); }
+    .stat-chip-value { font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; color:var(--text); }
+    .stat-low { color:var(--accent); }
+
+    /* Right panel */
+    .buy-panel {
+      background:var(--card); border:1px solid var(--border); border-radius:16px;
+      padding:1.8rem; position:sticky; top:80px;
+      animation:fadeUp .5s .15s ease both;
+    }
+
+    .panel-img {
+      width:100%; aspect-ratio:16/9; object-fit:cover;
+      border-radius:10px; margin-bottom:1.5rem;
+      border:1px solid var(--border);
+    }
+
+    .price-block { margin-bottom:1.5rem; }
+    .price-label { font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); margin-bottom:.3rem; }
+    .price-big { font-family:'Rajdhani',sans-serif; font-size:2.8rem; font-weight:700; color:var(--primary); line-height:1; }
+
+    .stock-pill {
+      display:inline-flex; align-items:center; gap:.4rem;
+      background:rgba(104,211,145,.1); border:1px solid rgba(104,211,145,.2);
+      color:var(--green); padding:.3rem .8rem; border-radius:20px;
+      font-size:.78rem; font-weight:700; margin-top:.6rem;
+    }
+    .stock-pill.low { background:rgba(246,173,85,.1); border-color:rgba(246,173,85,.2); color:var(--accent); }
+
+    .btn-add-big {
+      width:100%; padding:1rem; border:none; border-radius:10px;
+      background:linear-gradient(135deg, #3b82f6, #6366f1);
+      color:#fff; font-family:'Rajdhani',sans-serif; font-size:1.2rem;
+      font-weight:700; letter-spacing:.05em; cursor:pointer;
+      transition:transform .15s, box-shadow .15s;
+      margin-bottom:.75rem;
+    }
+    .btn-add-big:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(99,102,241,0.4); }
+    .btn-add-big:active { transform:scale(.98); }
+
+    .btn-back-shop {
+      display:block; text-align:center; padding:.75rem;
+      background:transparent; border:1px solid var(--border);
+      border-radius:8px; color:var(--muted); text-decoration:none;
+      font-size:.88rem; font-weight:600; transition:color .2s, border-color .2s, background .2s;
+    }
+    .btn-back-shop:hover { color:var(--text); border-color:rgba(255,255,255,0.15); background:rgba(255,255,255,0.04); }
+
+    .guarantee-row {
+      display:flex; flex-direction:column; gap:.5rem; margin-top:1.2rem;
+      padding-top:1.2rem; border-top:1px solid var(--border);
+    }
+    .guarantee-item { display:flex; align-items:center; gap:.6rem; color:var(--dim); font-size:.78rem; }
+    .guarantee-item span:first-child { font-size:1rem; }
+
+    .logout-btn {
+      background:none; border:none; color:var(--muted);
+      font-family:'Exo 2',sans-serif; font-size:.88rem; font-weight:600;
+      letter-spacing:.04em; padding:.45rem .9rem; border-radius:6px;
+      cursor:pointer; transition:color .2s, background .2s;
+    }
+    .logout-btn:hover { color:var(--text); background:rgba(255,255,255,0.06); }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="nav-logo" th:href="@{/tienda}">◈ Game<span class="dot">Store</span></a>
+    <div class="nav-links">
+      <a th:href="@{/tienda}">Tienda</a>
+      <a th:href="@{/carrito}" class="btn-cart">
+        🛒 Carrito
+        <span th:if="${cartCount > 0}" th:text="'(' + ${cartCount} + ')'"></span>
+      </a>
+      <form th:action="@{/logout}" method="post" style="display:inline;">
+        <button type="submit" class="logout-btn">Salir</button>
+      </form>
+    </div>
+  </nav>
+
+  <!-- Hero image banner -->
+  <div class="hero-banner">
+    <img th:src="${juego.imagen}" th:alt="${juego.nombre}"
+         onerror="this.src='https://via.placeholder.com/1400x420/0e1020/63b3ed?text=GameStore'"/>
+  </div>
+
+  <div class="page-content">
+    <a th:href="@{/tienda}" class="back-link">← Volver a la tienda</a>
+
+    <div class="detail-grid">
+      <!-- Left: info -->
+      <div>
+        <span class="badge" th:classappend="'badge-' + ${juego.genero}" th:text="${juego.genero}">Género</span>
+        <h1 class="game-title" th:text="${juego.nombre}">Nombre del juego</h1>
+
+        <div class="section-label">Descripción</div>
+        <p class="desc-text" th:text="${juego.descripcion}">Descripción del juego...</p>
+
+        <div class="stats-row">
+          <div class="stat-chip">
+            <span class="stat-chip-label">Género</span>
+            <span class="stat-chip-value" th:text="${juego.genero}">—</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-chip-label">Precio</span>
+            <span class="stat-chip-value" th:text="'$' + ${juego.precio}">—</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-chip-label">Stock</span>
+            <span class="stat-chip-value"
+                  th:classappend="${juego.stock < 10} ? 'stat-low' : ''"
+                  th:text="${juego.stock} + ' unidades'">—</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-chip-label">Entrega</span>
+            <span class="stat-chip-value">Digital</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: buy panel -->
+      <div class="buy-panel">
+        <img class="panel-img"
+             th:src="${juego.imagen}"
+             th:alt="${juego.nombre}"
+             onerror="this.src='https://via.placeholder.com/300x169/0e1020/63b3ed?text=🎮'"/>
+
+        <div class="price-block">
+          <div class="price-label">Precio</div>
+          <div class="price-big" th:text="'$' + ${juego.precio}">$0.00</div>
+          <div class="stock-pill"
+               th:classappend="${juego.stock < 10} ? 'low' : ''"
+               th:text="${juego.stock < 10} ? ('⚠ Solo ' + ${juego.stock} + ' disponibles') : ('✓ En stock: ' + ${juego.stock})">
+          </div>
+        </div>
+
+        <form th:action="@{'/carrito/agregar/' + ${juego.id}}" method="post">
+          <button type="submit" class="btn-add-big">🛒 Agregar al carrito</button>
+        </form>
+        <a th:href="@{/carrito}" class="btn-back-shop">Ver carrito →</a>
+
+        <div class="guarantee-row">
+          <div class="guarantee-item"><span>🔒</span><span>Pago 100% seguro</span></div>
+          <div class="guarantee-item"><span>⚡</span><span>Entrega digital instantánea</span></div>
+          <div class="guarantee-item"><span>↩</span><span>Soporte 24/7</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -3,84 +3,240 @@
 <head>
   <meta charset="UTF-8">
   <title>Carrito - GameStore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
   <style>
-    * { margin:0; padding:0; box-sizing:border-box; }
-    body { background:#0d0d1a; font-family:'Segoe UI',sans-serif; color:#fff; min-height:100vh; }
-    nav { background:rgba(255,255,255,0.05); border-bottom:1px solid rgba(255,255,255,0.1);
-          padding:.8rem 2rem; display:flex; justify-content:space-between; align-items:center; }
-    .logo { font-size:1.3rem; font-weight:700; color:#a78bfa; }
-    nav a { color:#d1d5db; text-decoration:none; margin-left:1.5rem; }
-    .container { max-width:800px; margin:2rem auto; padding:0 1.5rem; }
-    h1 { font-size:2rem; margin-bottom:1.5rem; color:#a78bfa; }
-    .empty { text-align:center; padding:4rem; color:#6b7280; }
-    .item {
-      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
-      border-radius:12px; padding:1.2rem; margin-bottom:1rem;
-      display:flex; align-items:center; gap:1rem;
-      animation:fadeIn .3s ease;
+    :root {
+      --bg: #07080f; --surface: #0e1020; --card: #111425;
+      --border: rgba(255,255,255,0.07); --primary: #63b3ed;
+      --primary-dim: rgba(99,179,237,0.15); --accent: #f6ad55;
+      --violet: #b794f4; --green: #68d391; --red: #fc8181;
+      --text: #e2e8f0; --muted: #718096; --dim: #4a5568;
     }
-    @keyframes fadeIn { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
-    .item img { width:70px; height:70px; object-fit:cover; border-radius:8px; }
-    .item-info { flex:1; }
-    .item-info h3 { font-size:1rem; color:#f3f4f6; }
-    .item-info span { color:#a78bfa; font-weight:700; }
-    .btn-remove { background:rgba(239,68,68,.2); border:1px solid rgba(239,68,68,.3);
-                  color:#fca5a5; padding:.4rem .8rem; border-radius:6px; cursor:pointer;
-                  transition:background .2s; }
-    .btn-remove:hover { background:rgba(239,68,68,.4); }
-    .total-box { background:rgba(124,58,237,.1); border:1px solid rgba(124,58,237,.3);
-                 border-radius:12px; padding:1.5rem; margin-top:1.5rem;
-                 display:flex; justify-content:space-between; align-items:center; }
-    .total-label { color:#d1d5db; font-size:1.1rem; }
-    .total-price { font-size:1.8rem; font-weight:700; color:#a78bfa; }
-    .btn-comprar { background:linear-gradient(135deg,#7c3aed,#4f46e5);
-                   color:#fff; border:none; padding:1rem 2rem; border-radius:10px;
-                   font-size:1.1rem; font-weight:700; cursor:pointer;
-                   transition:transform .15s, box-shadow .15s; margin-top:1rem; width:100%; }
-    .btn-comprar:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(124,58,237,.5); }
-    .back { display:inline-block; color:#9ca3af; text-decoration:none; margin-bottom:1rem;
-            transition:color .2s; }
-    .back:hover { color:#a78bfa; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--bg); font-family:'Exo 2',sans-serif; color:var(--text); min-height:100vh; }
+
+    nav {
+      position:sticky; top:0; z-index:200;
+      background:rgba(7,8,15,0.85); backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--border);
+      padding:0 2.5rem; height:64px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .nav-logo { font-family:'Rajdhani',sans-serif; font-size:1.5rem; font-weight:700; color:var(--primary); text-decoration:none; }
+    .nav-logo .dot { color:var(--accent); }
+    .nav-links { display:flex; align-items:center; gap:.5rem; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-size:.88rem; font-weight:600; padding:.45rem .9rem; border-radius:6px; transition:color .2s, background .2s; }
+    .nav-links a:hover { color:var(--text); background:rgba(255,255,255,0.06); }
+    .btn-cart {
+      display:flex; align-items:center; gap:.5rem;
+      background:var(--primary-dim); border:1px solid rgba(99,179,237,0.3);
+      color:var(--primary) !important; padding:.45rem 1.1rem !important;
+      border-radius:8px !important; font-weight:700 !important;
+    }
+
+    .container { max-width:860px; margin:0 auto; padding:2rem 1.5rem 4rem; }
+
+    .page-header { margin-bottom:2rem; }
+    .back-link { display:inline-flex; align-items:center; gap:.4rem; color:var(--muted); text-decoration:none; font-size:.85rem; font-weight:600; margin-bottom:1.2rem; transition:color .2s; }
+    .back-link:hover { color:var(--primary); }
+    .page-title { font-family:'Rajdhani',sans-serif; font-size:2.2rem; font-weight:700; color:var(--text); }
+    .page-subtitle { color:var(--muted); font-size:.9rem; margin-top:.25rem; }
+
+    /* Empty state */
+    .empty-state {
+      text-align:center; padding:5rem 2rem;
+      background:var(--card); border:1px solid var(--border);
+      border-radius:16px;
+    }
+    .empty-state .icon { font-size:3.5rem; margin-bottom:1rem; }
+    .empty-state h2 { font-family:'Rajdhani',sans-serif; font-size:1.6rem; color:var(--text); margin-bottom:.5rem; }
+    .empty-state p { color:var(--muted); margin-bottom:1.5rem; }
+    .btn-shop {
+      display:inline-block; background:var(--primary-dim);
+      border:1px solid rgba(99,179,237,0.3); color:var(--primary);
+      padding:.7rem 1.5rem; border-radius:8px; text-decoration:none;
+      font-weight:700; font-family:'Rajdhani',sans-serif; font-size:1rem;
+      transition:background .2s, transform .15s;
+    }
+    .btn-shop:hover { background:rgba(99,179,237,0.25); transform:translateY(-2px); }
+
+    /* Cart items */
+    .cart-layout { display:grid; grid-template-columns:1fr 320px; gap:1.5rem; align-items:start; }
+    @media(max-width:720px){ .cart-layout { grid-template-columns:1fr; } }
+
+    .items-list { display:flex; flex-direction:column; gap:.75rem; }
+
+    .cart-item {
+      background:var(--card); border:1px solid var(--border); border-radius:12px;
+      padding:1rem; display:flex; align-items:center; gap:1rem;
+      animation:slideIn .3s ease both;
+    }
+    @keyframes slideIn { from{opacity:0;transform:translateX(-16px)} to{opacity:1;transform:translateX(0)} }
+
+    .item-img { width:72px; height:72px; object-fit:cover; border-radius:8px; flex-shrink:0; }
+
+    .item-info { flex:1; min-width:0; }
+    .item-name { font-family:'Rajdhani',sans-serif; font-size:1.05rem; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .item-genre { font-size:.75rem; color:var(--muted); margin-top:.1rem; }
+    .item-unit-price { font-size:.82rem; color:var(--dim); margin-top:.2rem; }
+
+    .item-controls { display:flex; align-items:center; gap:.5rem; flex-shrink:0; }
+
+    .qty-btn {
+      width:30px; height:30px; border-radius:6px; border:1px solid var(--border);
+      background:rgba(255,255,255,0.05); color:var(--text); font-size:1rem;
+      cursor:pointer; display:flex; align-items:center; justify-content:center;
+      transition:background .2s, border-color .2s;
+    }
+    .qty-btn:hover { background:var(--primary-dim); border-color:rgba(99,179,237,0.3); color:var(--primary); }
+    .qty-num { font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; width:28px; text-align:center; color:var(--text); }
+
+    .item-subtotal { font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; color:var(--primary); width:60px; text-align:right; flex-shrink:0; }
+
+    .btn-remove {
+      background:rgba(252,129,129,0.1); border:1px solid rgba(252,129,129,0.2);
+      color:var(--red); width:30px; height:30px; border-radius:6px;
+      cursor:pointer; display:flex; align-items:center; justify-content:center;
+      font-size:.85rem; transition:background .2s; flex-shrink:0;
+    }
+    .btn-remove:hover { background:rgba(252,129,129,0.25); }
+
+    /* Summary panel */
+    .summary-panel {
+      background:var(--card); border:1px solid var(--border); border-radius:14px;
+      padding:1.5rem; position:sticky; top:80px;
+    }
+    .summary-title { font-family:'Rajdhani',sans-serif; font-size:1.2rem; font-weight:700; color:var(--text); margin-bottom:1.2rem; }
+
+    .summary-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; color:var(--muted); font-size:.88rem; }
+    .summary-divider { border:none; border-top:1px solid var(--border); margin:1rem 0; }
+    .summary-total { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; }
+    .summary-total-label { font-weight:700; color:var(--text); }
+    .summary-total-price { font-family:'Rajdhani',sans-serif; font-size:2rem; font-weight:700; color:var(--primary); }
+
+    .btn-checkout {
+      width:100%; padding:.9rem; border:none; border-radius:10px;
+      background:linear-gradient(135deg, #3b82f6, #6366f1);
+      color:#fff; font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700;
+      letter-spacing:.04em; cursor:pointer;
+      transition:transform .15s, box-shadow .15s;
+      margin-bottom:.75rem;
+    }
+    .btn-checkout:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(99,102,241,0.4); }
+
+    .btn-clear {
+      width:100%; padding:.7rem; border:1px solid rgba(252,129,129,0.25);
+      border-radius:8px; background:rgba(252,129,129,0.08);
+      color:var(--red); font-family:'Exo 2',sans-serif; font-size:.85rem;
+      font-weight:600; cursor:pointer; transition:background .2s;
+    }
+    .btn-clear:hover { background:rgba(252,129,129,0.18); }
+
+    .secure-note { display:flex; align-items:center; gap:.4rem; justify-content:center; margin-top:.9rem; color:var(--dim); font-size:.75rem; }
+
+    .logout-btn {
+      background:none; border:none; color:var(--muted);
+      font-family:'Exo 2',sans-serif; font-size:.88rem; font-weight:600;
+      letter-spacing:.04em; padding:.45rem .9rem; border-radius:6px;
+      cursor:pointer; transition:color .2s, background .2s;
+    }
+    .logout-btn:hover { color:var(--text); background:rgba(255,255,255,0.06); }
   </style>
 </head>
 <body>
   <nav>
-    <span class="logo">🎮 GameStore</span>
-    <div>
+    <a class="nav-logo" th:href="@{/tienda}">◈ Game<span class="dot">Store</span></a>
+    <div class="nav-links">
       <a th:href="@{/tienda}">Tienda</a>
-      <a th:href="@{/logout}">Salir</a>
+      <a th:href="@{/carrito}" class="btn-cart">
+        🛒 Carrito
+        <span th:if="${totalItems > 0}" th:text="'(' + ${totalItems} + ')'"></span>
+      </a>
+      <form th:action="@{/logout}" method="post" style="display:inline;">
+        <button type="submit" class="logout-btn">Salir</button>
+      </form>
     </div>
   </nav>
-  <div class="container">
-    <a th:href="@{/tienda}" class="back">← Volver a la tienda</a>
-    <h1>🛒 Tu Carrito</h1>
 
-    <div class="empty" th:if="${#lists.isEmpty(carrito)}">
-      <p style="font-size:3rem">🎮</p>
-      <p style="margin-top:1rem">Tu carrito está vacío</p>
-      <a th:href="@{/tienda}" style="color:#a78bfa;text-decoration:none;margin-top:1rem;display:inline-block">Ver juegos →</a>
+  <div class="container">
+    <div class="page-header">
+      <a th:href="@{/tienda}" class="back-link">← Volver a la tienda</a>
+      <h1 class="page-title">Tu Carrito</h1>
+      <p class="page-subtitle" th:text="${totalItems} + ' artículo(s) en tu carrito'"></p>
     </div>
 
-    <div th:unless="${#lists.isEmpty(carrito)}">
-      <div class="item" th:each="juego, iterStat : ${carrito}">
-        <img th:src="${juego.imagen}" th:alt="${juego.nombre}" onerror="this.src='https://via.placeholder.com/70x70/1a1a2e/a78bfa?text=🎮'"/>
-        <div class="item-info">
-          <h3 th:text="${juego.nombre}">Juego</h3>
-          <span th:text="'$' + ${juego.precio}">$0.00</span>
+    <!-- Empty -->
+    <div class="empty-state" th:if="${#lists.isEmpty(juegos)}">
+      <div class="icon">🎮</div>
+      <h2>Tu carrito está vacío</h2>
+      <p>Explora nuestra tienda y agrega tus juegos favoritos</p>
+      <a th:href="@{/tienda}" class="btn-shop">Ver juegos →</a>
+    </div>
+
+    <!-- Cart with items -->
+    <div class="cart-layout" th:unless="${#lists.isEmpty(juegos)}">
+      <!-- Items list -->
+      <div class="items-list">
+        <div class="cart-item" th:each="juego : ${juegos}">
+          <img class="item-img"
+               th:src="${juego.imagen}"
+               th:alt="${juego.nombre}"
+               onerror="this.src='https://via.placeholder.com/72x72/0e1020/63b3ed?text=🎮'"/>
+          <div class="item-info">
+            <div class="item-name" th:text="${juego.nombre}">Nombre</div>
+            <div class="item-genre" th:text="${juego.genero}">Género</div>
+            <div class="item-unit-price" th:text="'$' + ${juego.precio} + ' c/u'"></div>
+          </div>
+          <!-- Reduce quantity -->
+          <div class="item-controls">
+            <form th:action="@{'/carrito/reducir/' + ${juego.id}}" method="post">
+              <button type="submit" class="qty-btn">−</button>
+            </form>
+            <span class="qty-num" th:text="${cantidades[juego.id]}">1</span>
+            <form th:action="@{'/carrito/agregar/' + ${juego.id}}" method="post">
+              <button type="submit" class="qty-btn">+</button>
+            </form>
+          </div>
+          <div class="item-subtotal"
+               th:text="'$' + ${#numbers.formatDecimal(juego.precio * cantidades[juego.id], 1, 2)}">
+            $0.00
+          </div>
+          <!-- Remove entirely -->
+          <form th:action="@{'/carrito/eliminar/' + ${juego.id}}" method="post">
+            <button type="submit" class="btn-remove" title="Eliminar">✕</button>
+          </form>
         </div>
-        <form th:action="@{'/carrito/eliminar/' + ${iterStat.index}}" method="post">
-          <button type="submit" class="btn-remove">Eliminar</button>
+      </div>
+
+      <!-- Summary panel -->
+      <div class="summary-panel">
+        <div class="summary-title">Resumen</div>
+        <div class="summary-row">
+          <span>Artículos</span>
+          <span th:text="${totalItems}">0</span>
+        </div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span th:text="'$' + ${#numbers.formatDecimal(total,1,2)}">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Envío digital</span>
+          <span style="color:#68d391">Gratis</span>
+        </div>
+        <hr class="summary-divider"/>
+        <div class="summary-total">
+          <span class="summary-total-label">Total</span>
+          <span class="summary-total-price" th:text="'$' + ${#numbers.formatDecimal(total,1,2)}">$0.00</span>
+        </div>
+        <form th:action="@{/carrito/comprar}" method="post">
+          <button type="submit" class="btn-checkout">💳 Confirmar Compra</button>
         </form>
+        <form th:action="@{/carrito/vaciar}" method="post">
+          <button type="submit" class="btn-clear">🗑 Vaciar carrito</button>
+        </form>
+        <div class="secure-note">🔒 Pago 100% seguro y cifrado</div>
       </div>
-
-      <div class="total-box">
-        <span class="total-label">Total a pagar:</span>
-        <span class="total-price" th:text="'$' + ${#numbers.formatDecimal(total,1,2)}">$0.00</span>
-      </div>
-
-      <form th:action="@{/carrito/comprar}" method="post">
-        <button type="submit" class="btn-comprar">💳 Confirmar Compra</button>
-      </form>
     </div>
   </div>
 </body>
